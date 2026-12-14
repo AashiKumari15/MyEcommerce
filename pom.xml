@@ -64,12 +64,36 @@
 		<!-- MySQL Connector -->
 
 		<dependency>
-			<groupId>mysql</groupId>
-			<artifactId>mysql-connector-java</artifactId>
-			<version>5.1.6</version>
+			<groupId>com.mysql</groupId>
+			<artifactId>mysql-connector-j</artifactId>
+			<version>8.4.0</version>
 		</dependency>
 
 
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter</artifactId>
+			<version>5.12.2</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>com.h2database</groupId>
+			<artifactId>h2</artifactId>
+			<version>2.3.232</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-test</artifactId>
+			<version>${spring.version}</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.hamcrest</groupId>
+			<artifactId>hamcrest</artifactId>
+			<version>2.2</version>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 
 	<build>
@@ -77,6 +101,18 @@
 		<finalName>MyEcommerce</finalName>
 
 		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<version>3.5.3</version>
+				<configuration>
+					<environmentVariables>
+						<ECOMMERCE_DB_URL>jdbc:h2:mem:shop;MODE=MySQL;DB_CLOSE_DELAY=-1</ECOMMERCE_DB_URL>
+						<ECOMMERCE_DB_USER>sa</ECOMMERCE_DB_USER>
+						<ECOMMERCE_DB_PASSWORD>test</ECOMMERCE_DB_PASSWORD>
+					</environmentVariables>
+				</configuration>
+			</plugin>
 
 			<!-- Maven Compiler -->
 			<plugin>

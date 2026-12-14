@@ -13,14 +13,16 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.ecommerce.model.Customer;
 import com.ecommerce.service.CustomerService;
-import com.ecommerce.service.CustomerServiceImpl;
 
 @Controller
 @RequestMapping("/customer")
 public class CustomerController {
 
-    private CustomerService customerService =
-            new CustomerServiceImpl();
+    private final CustomerService customerService;
+
+    public CustomerController(CustomerService customerService) {
+        this.customerService = customerService;
+    }
 
     @GetMapping("/list")
     public String listCustomers(Model model) {

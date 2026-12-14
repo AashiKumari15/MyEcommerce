@@ -9,14 +9,15 @@ public class Customer {
     private String email;
     private String phone;
     private String city;
-    private double salary;
+    private Double salary;
     private String address;
+    @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE)
     private LocalDate dob;
 
     public Customer() {
     }
     
-	public Customer(int id, String name, String email, String phone, String city, double salary, String address,
+	public Customer(int id, String name, String email, String phone, String city, Double salary, String address,
 			LocalDate dob) {
 		super();
 		this.id = id;
@@ -58,10 +59,10 @@ public class Customer {
 	public void setCity(String city) {
 		this.city = city;
 	}
-	public double getSalary() {
+	public Double getSalary() {
 		return salary;
 	}
-	public void setSalary(double salary) {
+	public void setSalary(Double salary) {
 		this.salary = salary;
 	}
 	public String getAddress() {

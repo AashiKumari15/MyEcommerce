@@ -7,10 +7,10 @@ import java.sql.SQLException;
 public class DBConnection {
 
     private static final String URL =
-            "jdbc:mysql://localhost:3306/ecommerce_db";
+            System.getenv().getOrDefault("ECOMMERCE_DB_URL", "jdbc:mysql://localhost:3306/ecommerce_db");
 
     private static final String USER =
-            "root";
+            System.getenv().getOrDefault("ECOMMERCE_DB_USER", "root");
 
     private static final String PASSWORD =
     		 System.getenv("ECOMMERCE_DB_PASSWORD");
@@ -18,7 +18,7 @@ public class DBConnection {
     public static Connection getConnection() throws SQLException {
 
         try {
-            Class.forName("com.mysql.jdbc.Driver");
+            Class.forName("com.mysql.cj.jdbc.Driver");
         } catch (ClassNotFoundException e) {
             throw new SQLException("MySQL JDBC Driver not found.", e);
         }

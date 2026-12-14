@@ -13,14 +13,16 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.ecommerce.model.Product;
 import com.ecommerce.service.ProductService;
-import com.ecommerce.service.ProductServiceImpl;
 
 @Controller
 @RequestMapping("/product")
 public class ProductController {
 
-    private final ProductService productService =
-            new ProductServiceImpl();
+    private final ProductService productService;
+
+    public ProductController(ProductService productService) {
+        this.productService = productService;
+    }
 
     @GetMapping("/list")
     public String listProducts(Model model) {
@@ -54,10 +56,6 @@ public class ProductController {
             Model model) {
 
         Product product = productService.getProductById(id);
-
-        if (product == null) {
-            return "redirect:/product/list";
-        }
 
         model.addAttribute("product", product);
         return "product-form";
