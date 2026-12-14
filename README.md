@@ -67,11 +67,13 @@ Before running the application, install or configure:
    CREATE DATABASE ecommerce_db;
    ```
 
-3. Create the customer and product tables according to the application's DAO queries and model fields.
-4. Configure the database URL, username, and password for your local environment.
-5. Ensure the MySQL JDBC driver is available to the application.
+3. Select ecommerce_db and run [schema.sql](src/main/resources/schema.sql) for a fresh database. The script leaves existing tables unchanged. For an existing installation, compare column types and nullability first. Duplicate email protection requires a unique index on customer.email. Check existing records for duplicates before adding one.
+4. Set `ECOMMERCE_DB_URL` (default `jdbc:mysql://localhost:3306/ecommerce_db`), `ECOMMERCE_DB_USER` (default `root`) and `ECOMMERCE_DB_PASSWORD` in the Tomcat environment. Use a dedicated application account with limited privileges.
+5. Maven packages MySQL Connector/J 8.4.0 in the WAR.
 
-The product table contains fields for ID, name, description, price, stock, category, and image URL.
+## Automated tests
+
+Run `mvn test` with JDK 21 or `mvn package` to also build `target/MyEcommerce.war`. Maven configures a temporary H2 database for the test JVM. The failure test deliberately triggers a database error log. MockMvc exercises Spring MVC and JDBC without rendering JSPs or running a live MySQL server.
 
 **Security note:** The database password should be provided through the `ECOMMERCE_DB_PASSWORD` environment variable. Do not commit database passwords, access tokens, or other secrets to this repository.
 

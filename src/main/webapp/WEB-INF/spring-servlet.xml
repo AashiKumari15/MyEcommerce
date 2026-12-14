@@ -16,10 +16,10 @@
        https://www.springframework.org/schema/mvc/spring-mvc.xsd">
 
 
-    <!-- Scan Controller classes -->
+    <!-- Scan controllers, services and repositories -->
 
     <context:component-scan
-        base-package="com.ecommerce.controller" />
+        base-package="com.ecommerce" />
 
 
     <!-- Enable Spring MVC -->

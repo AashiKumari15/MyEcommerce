@@ -5,10 +5,12 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.stereotype.Repository;
 
 import com.ecommerce.util.DBConnection;
 import com.ecommerce.model.Customer;
 
+@Repository
 public class CustomerDAOImpl implements CustomerDAO {
 
 	@Override
@@ -24,7 +26,7 @@ public class CustomerDAOImpl implements CustomerDAO {
 	            statement.setString(2, customer.getEmail());
 	            statement.setString(3, customer.getPhone());
 	            statement.setString(4, customer.getCity());
-	            statement.setDouble(5, customer.getSalary());
+	            statement.setObject(5, customer.getSalary(), java.sql.Types.DOUBLE);
 	            statement.setString(6, customer.getAddress());
 
 	            if (customer.getDob() != null) {
@@ -36,12 +38,10 @@ public class CustomerDAOImpl implements CustomerDAO {
 	                statement.setDate(7, null);
 	            }
 
-	            statement.executeUpdate();
+	            if (statement.executeUpdate() != 1) throw new MissingRecordException();
 
-	            System.out.println("Customer saved successfully!");
-
-	        } catch (Exception e) {
-	            e.printStackTrace();
+	        } catch (java.sql.SQLException e) {
+	            throw new PersistenceFailure(e);
 	        }
 	    }
 
@@ -66,7 +66,7 @@ public class CustomerDAOImpl implements CustomerDAO {
 	            customer.setEmail(resultSet.getString("email"));
 	            customer.setPhone(resultSet.getString("phone"));
 	            customer.setCity(resultSet.getString("city"));
-	            customer.setSalary(resultSet.getDouble("salary"));
+	            customer.setSalary(resultSet.getObject("salary", Double.class));
 	            customer.setAddress(resultSet.getString("address"));
 
 	            if (resultSet.getDate("dob") != null) {
@@ -78,8 +78,8 @@ public class CustomerDAOImpl implements CustomerDAO {
 	            customers.add(customer);
 	        }
 
-	    } catch (Exception e) {
-	        e.printStackTrace();
+	    } catch (java.sql.SQLException e) {
+	        throw new PersistenceFailure(e);
 	    }
 
 	    return customers;
@@ -109,7 +109,7 @@ public class CustomerDAOImpl implements CustomerDAO {
 	                customer.setEmail(resultSet.getString("email"));
 	                customer.setPhone(resultSet.getString("phone"));
 	                customer.setCity(resultSet.getString("city"));
-	                customer.setSalary(resultSet.getDouble("salary"));
+	                customer.setSalary(resultSet.getObject("salary", Double.class));
 	                customer.setAddress(resultSet.getString("address"));
 
 	                if (resultSet.getDate("dob") != null) {
@@ -120,8 +120,8 @@ public class CustomerDAOImpl implements CustomerDAO {
 	            }
 	        }
 
-	    } catch (Exception e) {
-	        e.printStackTrace();
+	    } catch (java.sql.SQLException e) {
+	        throw new PersistenceFailure(e);
 	    }
 
 	    return customer;
@@ -148,7 +148,7 @@ public class CustomerDAOImpl implements CustomerDAO {
 	        statement.setString(2, customer.getEmail());
 	        statement.setString(3, customer.getPhone());
 	        statement.setString(4, customer.getCity());
-	        statement.setDouble(5, customer.getSalary());
+	        statement.setObject(5, customer.getSalary(), java.sql.Types.DOUBLE);
 	        statement.setString(6, customer.getAddress());
 
 	        if (customer.getDob() != null) {
@@ -162,12 +162,10 @@ public class CustomerDAOImpl implements CustomerDAO {
 
 	        statement.setInt(8, customer.getId());
 
-	        statement.executeUpdate();
+	        if (statement.executeUpdate() != 1) throw new MissingRecordException();
 
-	        System.out.println("Customer updated successfully!");
-
-	    } catch (Exception e) {
-	        e.printStackTrace();
+	    } catch (java.sql.SQLException e) {
+	        throw new PersistenceFailure(e);
 	    }
 	}
 
@@ -181,12 +179,10 @@ public class CustomerDAOImpl implements CustomerDAO {
 
 	        statement.setInt(1, id);
 
-	        statement.executeUpdate();
+	        if (statement.executeUpdate() != 1) throw new MissingRecordException();
 
-	        System.out.println("Customer deleted successfully!");
-
-	    } catch (Exception e) {
-	        e.printStackTrace();
+	    } catch (java.sql.SQLException e) {
+	        throw new PersistenceFailure(e);
 	    }
 	}
 
@@ -233,7 +229,7 @@ public List<Customer> searchCustomers(Integer id, String email, String phone) {
                 customer.setEmail(rs.getString("email"));
                 customer.setPhone(rs.getString("phone"));
                 customer.setCity(rs.getString("city"));
-                customer.setSalary(rs.getDouble("salary"));
+                customer.setSalary(rs.getObject("salary", Double.class));
                 customer.setAddress(rs.getString("address"));
 
                 java.sql.Date dob = rs.getDate("dob");
@@ -245,8 +241,8 @@ public List<Customer> searchCustomers(Integer id, String email, String phone) {
             }
         }
 
-    } catch (Exception e) {
-        e.printStackTrace();
+    } catch (java.sql.SQLException e) {
+        throw new PersistenceFailure(e);
     }
 
     return customers;

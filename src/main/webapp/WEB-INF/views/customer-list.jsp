@@ -300,13 +300,13 @@ tbody tr:hover { background: #f8fafc; }
             <div class="field">
                 <label for="email">Email</label>
                 <input type="text" id="email" name="email"
-                       placeholder="Enter email" value="${searchEmail}">
+                       placeholder="Enter email" value="<c:out value='${searchEmail}'/>">
             </div>
 
             <div class="field">
                 <label for="phone">Phone</label>
                 <input type="text" id="phone" name="phone"
-                       placeholder="Enter phone" value="${searchPhone}">
+                       placeholder="Enter phone" value="<c:out value='${searchPhone}'/>">
             </div>
 
             <button class="search-btn" type="submit">Search</button>

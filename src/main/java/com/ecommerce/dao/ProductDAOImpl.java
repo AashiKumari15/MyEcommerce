@@ -7,10 +7,12 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.stereotype.Repository;
 
 import com.ecommerce.model.Product;
 import com.ecommerce.util.DBConnection;
 
+@Repository
 public class ProductDAOImpl implements ProductDAO {
 
     @Override
@@ -29,10 +31,10 @@ public class ProductDAOImpl implements ProductDAO {
             ps.setString(5, product.getCategory());
             ps.setString(6, product.getImageUrl());
 
-            ps.executeUpdate();
+            if (ps.executeUpdate() != 1) throw new MissingRecordException();
 
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to save product", e);
+            throw new PersistenceFailure(e);
         }
     }
 
@@ -50,7 +52,7 @@ public class ProductDAOImpl implements ProductDAO {
             }
 
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to retrieve products", e);
+            throw new PersistenceFailure(e);
         }
 
         return products;
@@ -72,7 +74,7 @@ public class ProductDAOImpl implements ProductDAO {
             }
 
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to retrieve product", e);
+            throw new PersistenceFailure(e);
         }
 
         return null;
@@ -95,10 +97,10 @@ public class ProductDAOImpl implements ProductDAO {
             ps.setString(6, product.getImageUrl());
             ps.setInt(7, product.getId());
 
-            ps.executeUpdate();
+            if (ps.executeUpdate() != 1) throw new MissingRecordException();
 
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to update product", e);
+            throw new PersistenceFailure(e);
         }
     }
 
@@ -110,10 +112,10 @@ public class ProductDAOImpl implements ProductDAO {
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setInt(1, id);
-            ps.executeUpdate();
+            if (ps.executeUpdate() != 1) throw new MissingRecordException();
 
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to delete product", e);
+            throw new PersistenceFailure(e);
         }
     }
 

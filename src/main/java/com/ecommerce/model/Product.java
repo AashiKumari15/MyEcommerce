@@ -8,7 +8,7 @@ public class Product {
     private String name;
     private String description;
     private BigDecimal price;
-    private int stock;
+    private Integer stock;
     private String category;
     private String imageUrl;
 
@@ -16,7 +16,7 @@ public class Product {
     }
 
     public Product(int id, String name, String description,
-                   BigDecimal price, int stock,
+                   BigDecimal price, Integer stock,
                    String category, String imageUrl) {
         this.id = id;
         this.name = name;
@@ -59,11 +59,11 @@ public class Product {
         this.price = price;
     }
 
-    public int getStock() {
+    public Integer getStock() {
         return stock;
     }
 
-    public void setStock(int stock) {
+    public void setStock(Integer stock) {
         this.stock = stock;
     }
 
