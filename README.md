@@ -1,122 +1,56 @@
+# MyEcommerce | Customer and product management
 
-# MyEcommerce — Java E-Commerce Web Application
+A Java web application for maintaining a store’s customer records and product catalog. Staff can find a customer by ID, email or phone, update contact details, and manage product prices and stock through browser forms.
 
-MyEcommerce is a Java-based e-commerce web application developed to practice and demonstrate server-side web development, database integration, and CRUD (Create, Read, Update, Delete) operations.
+**Java 21 · Spring MVC · JSP · JDBC · MySQL · Maven · Tomcat 10.1**
 
-The application currently provides customer management and product management through a web interface backed by a MySQL database.
+[Review the integration tests](src/test/java/com/ecommerce/ShopTest.java) · [Inspect the database schema](src/main/resources/schema.sql) · [Browse the Java source](src/main/java/com/ecommerce)
 
-## Features
+## What happens when a save fails?
 
-### Customer Management
-- Register new customers.
-- View the customer list.
-- Search for customers by ID, email, or phone number.
-- Edit and update customer information.
-- Delete customer records.
-- Validate form inputs and display operation status messages.
+A submitted form is only the start of a write. If the database rejects the change, the user needs to know the record was never saved. The integration test `failedWriteDoesNotReportSuccess` deliberately triggers a database failure and checks that the application does not report success.
 
-### Product Management
-- Add new products with details such as name, category, price, stock, description, and image URL.
-- View available products in a list.
-- Edit and update product information.
-- Delete products.
-- Validate product form inputs and display operation status messages.
+| Scenario | How the application handles it |
+| --- | --- |
+| Two customers use the same email | A unique database index protects customer records against duplicate addresses. |
+| A product form contains an invalid price or stock value | The service validates the input before the DAO writes to the database. |
+| A requested record no longer exists | The application distinguishes a missing record from a database failure. |
 
-### Application Interface
-- Welcome page with navigation to customer and product management.
-- Separate forms and list pages for managing records.
-- Server-side request handling using Spring MVC.
+## Follow a request
 
-## Technology Stack
+1. A Spring MVC controller receives the form submission.
+2. The service checks business rules and calls a data access object (DAO).
+3. The DAO executes SQL through JDBC. MySQL stores the customer and product records.
+4. The controller selects a JSP view to display the result or explain what went wrong.
 
-- **Language:** Java
-- **Web Framework:** Spring MVC
-- **Frontend:** JSP, HTML, CSS
-- **Database:** MySQL
-- **Database Access:** JDBC
-- **Build Tool:** Maven
-- **Server:** Apache Tomcat
-- **Development Environment:** Eclipse IDE
+## Run the eight integration tests
 
-## Architecture
+With JDK 21 and Maven installed, run these commands from a terminal.
 
-The application follows a layered structure to separate responsibilities:
+```bash
+git clone https://github.com/AashiKumari15/MyEcommerce.git
+cd MyEcommerce
+mvn test
+```
 
-- **Model:** Represents application data, including customers and products.
-- **DAO:** Handles database operations through JDBC.
-- **Service:** Provides a layer between controllers and data access.
-- **Controller:** Handles HTTP requests and coordinates application operations.
-- **JSP Views:** Display forms, lists, and feedback messages to users.
+MockMvc exercises the request handlers and JDBC code against a temporary H2 database. The suite covers customer and product lifecycles, duplicate email, invalid customer data, price and stock validation, missing records and a failed write. The failure test intentionally logs a database error. These tests run without Tomcat or MySQL and do not render JSP pages.
 
-## Prerequisites
+## Run the web application
 
-Before running the application, install or configure:
+1. Create a MySQL database named `ecommerce_db`, select it and run [schema.sql](src/main/resources/schema.sql). The script leaves existing tables unchanged. For an existing installation, compare column types and nullability, then check for duplicate emails before adding any missing unique index on `customer.email`.
+2. Set the following environment variables for Tomcat. Use a dedicated database account with limited privileges and keep credentials outside the repository.
 
-- JDK compatible with the project; developed and tested with JDK 21.
-- Apache Maven.
-- Apache Tomcat 10.1.x.
-- MySQL Server and MySQL Workbench (optional, for database administration).
-- Eclipse IDE or another Java IDE.
+| Variable | Value |
+| --- | --- |
+| `ECOMMERCE_DB_URL` | Defaults to `jdbc:mysql://localhost:3306/ecommerce_db` |
+| `ECOMMERCE_DB_USER` | Application database user. Defaults to `root` |
+| `ECOMMERCE_DB_PASSWORD` | Password for the database user |
 
-## Database Setup
+3. Run `mvn package`. Maven includes MySQL Connector/J in `target/MyEcommerce.war`.
+4. Deploy the WAR to Tomcat 10.1 and open [MyEcommerce locally](http://localhost:8080/MyEcommerce/) if using the default port and context path. In Eclipse, you can also import the existing Maven project and deploy through the Servers view.
 
-1. Start your MySQL server.
-2. Create the database:
+**Try it locally:** Register a sample customer, find the record by email, then try registering the same email again. Check that only one record exists. Next, add a product, update its stock and verify the new quantity in the product list.
 
-   ```sql
-   CREATE DATABASE ecommerce_db;
-   ```
+## Scope
 
-3. Select ecommerce_db and run [schema.sql](src/main/resources/schema.sql) for a fresh database. The script leaves existing tables unchanged. For an existing installation, compare column types and nullability first. Duplicate email protection requires a unique index on customer.email. Check existing records for duplicates before adding one.
-4. Set `ECOMMERCE_DB_URL` (default `jdbc:mysql://localhost:3306/ecommerce_db`), `ECOMMERCE_DB_USER` (default `root`) and `ECOMMERCE_DB_PASSWORD` in the Tomcat environment. Use a dedicated application account with limited privileges.
-5. Maven packages MySQL Connector/J 8.4.0 in the WAR.
-
-## Automated tests
-
-Run `mvn test` with JDK 21 or `mvn package` to also build `target/MyEcommerce.war`. Maven configures a temporary H2 database for the test JVM. The failure test deliberately triggers a database error log. MockMvc exercises Spring MVC and JDBC without rendering JSPs or running a live MySQL server.
-
-**Security note:** The database password should be provided through the `ECOMMERCE_DB_PASSWORD` environment variable. Do not commit database passwords, access tokens, or other secrets to this repository.
-
-## Running the Application
-
-1. Clone this repository:
-
-   ```bash
-   git clone https://github.com/AashiKumari15/MyEcommerce.git
-   ```
-
-2. Open the project in Eclipse as an existing Maven project.
-3. Configure your local MySQL database and the `ECOMMERCE_DB_PASSWORD` environment variable.
-4. Verify that the required database tables exist and that the MySQL JDBC driver is configured.
-5. Configure Apache Tomcat 10.1.x in Eclipse.
-6. Deploy the application to Tomcat.
-7. Start the server and open:
-
-   `http://localhost:8080/MyEcommerce/`
-
-   The URL assumes that Tomcat uses port 8080 and the application context path is `/MyEcommerce`.
-
-## Current Project Status
-
-**Implemented:**
-- Customer CRUD operations.
-- Product CRUD operations.
-- Search and form validation.
-- Database integration.
-- Welcome page and management interfaces.
-- Git version control and GitHub repository.
-
-**Planned improvements:**
-- Shopping cart.
-- Order placement and order history.
-- User registration, login, and authorization.
-- Additional security and automated testing.
-- Deployment and production configuration.
-
-## Learning Objectives
-
-This project helps demonstrate practical experience with Java web development, Spring MVC, layered application architecture, JDBC, MySQL, form handling, validation, and version control.
-
-## Repository
-
-GitHub: https://github.com/AashiKumari15/MyEcommerce
+This version focuses on customer and catalog management. Authentication, authorization, shopping carts and order history are planned features. Use sample data for local demonstrations.
